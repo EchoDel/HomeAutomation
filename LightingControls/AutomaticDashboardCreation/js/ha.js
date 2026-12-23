@@ -121,7 +121,11 @@
     var hit = lists[key];
     if (!hit) return [];
     var needle = String(text || '').trim().toLowerCase();
-    var allowed = key ? key.split(',') : null;
+    var parts = key ? key.split(',') : [];
+    /* "all" is the server's way of saying "every domain" - Matter devices can
+       land in climate, event, sensor, ... as well as light/switch/number, so
+       do not filter those rows out of the picker. */
+    var allowed = parts.indexOf('all') !== -1 ? null : parts;
     var pool = hit.list.filter(function (entity) {
       if (!allowed) return true;
       return allowed.indexOf(entity.domain) !== -1;

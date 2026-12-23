@@ -10,7 +10,9 @@ const ENTITIES = [
   { id: 'switch.tuya_plug_1', name: 'Plug 1', state: 'off', domain: 'switch', dims: false },
   { id: 'number.hallway_dimmer', name: 'Hallway dimmer', state: '42', domain: 'number', unit: '%', dims: true },
   { id: 'binary_sensor.hall_motion', name: 'Hall motion', state: 'off', domain: 'binary_sensor', deviceClass: 'motion' },
-  { id: 'person.echo', name: 'Echo', state: 'home', domain: 'person' }
+  { id: 'person.echo', name: 'Echo', state: 'home', domain: 'person' },
+  { id: 'climate.matter_thermostat', name: 'Matter thermostat', state: 'heat', domain: 'climate' },
+  { id: 'event.matter_button', name: 'Matter button', state: '2026-01-01T00:00:00Z', domain: 'event' }
 ];
 const SUPPORTED = ['light', 'switch', 'number'];
 
@@ -24,9 +26,11 @@ function makeFetch(config, log) {
     } else if (u.indexOf('api/ha/entities') === 0) {
       const raw = u.split('domains=')[1] || '';
       const wanted = decodeURIComponent(raw).split(',').filter(Boolean);
-      payload = { entities: wanted.length
-        ? ENTITIES.filter(e => wanted.indexOf(e.domain) !== -1)
-        : ENTITIES, count: ENTITIES.length };
+      /* Mirror the server: domains=all means every domain, no filter. */
+      payload = { entities: wanted.indexOf('all') !== -1
+        ? ENTITIES
+        : (wanted.length ? ENTITIES.filter(e => wanted.indexOf(e.domain) !== -1) : ENTITIES),
+        count: ENTITIES.length };
     } else if (u.indexOf('api/ha/config') === 0) {
       if (method === 'PUT') {
         const body = JSON.parse(opts.body || '{}');
@@ -97,10 +101,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tick(60);
   const suggested = rowsOf(iconPicker);
   say(suggested.length > 0, suggested.length + ' entities suggested');
-  say(suggested.every(id => SUPPORTED.indexOf(id.split('.')[0]) !== -1),
-    'only light/switch/number fixtures are offered: ' + suggested.join(', '));
-  say(!suggested.some(id => /^(person|binary_sensor)\./.test(id)),
-    'motion and person entities are not offered for a fixture');
+  say(suggested.indexOf('climate.matter_thermostat') !== -1 &&
+    suggested.indexOf('event.matter_button') !== -1,
+    'Matter devices in non-fixture domains are offered too: ' + suggested.join(', '));
+  say(suggested.some(id => /^(person|binary_sensor)\./.test(id)),
+    'other HA domains are searchable as well: ' + suggested.join(', '));
   const titleRow = iconPicker.querySelector('.entity-row');
   say(!!titleRow && titleRow.title.indexOf(titleRow.querySelector('code').textContent) === 0,
     'each row spells out the full id (and name) on hover: ' + (titleRow && titleRow.title));
@@ -127,6 +132,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   say(/✓|Plug 1/.test(afterPick.querySelector('.entity-note').textContent),
     'the note confirms it is a real entity: "' +
     afterPick.querySelector('.entity-note').textContent.trim().slice(0, 48) + '"');
+
+  const matterInput = $('#inspectorBody .entity-input');
+  matterInput.value = 'matter';
+  matterInput.dispatchEvent(new win.Event('input', { bubbles: true }));
+  await tick(60);
+  const matterRows = rowsOf($('#inspectorBody .entity-picker'));
+  say(matterRows.indexOf('climate.matter_thermostat') !== -1 &&
+    matterRows.indexOf('event.matter_button') !== -1,
+    'searching "matter" finds devices from any domain: ' + matterRows.join(', '));
 
   console.log('\n== an id that is not there says so ==');
   const input2 = $('#inspectorBody .entity-input');

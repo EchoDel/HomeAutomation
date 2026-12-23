@@ -37,7 +37,10 @@
     haStatus: document.getElementById('haStatus')
   };
 
-  var HA_DOMAINS = ['light', 'switch', 'number', 'binary_sensor', 'person', 'device_tracker'];
+  /* One fetch of everything Home Assistant knows about. The fixture picker
+     searches all domains so Matter devices can be found whatever domain they
+     use; the motion and person pickers fetch their own smaller subsets. */
+  var HA_DOMAINS = ['all'];
 
   /* ------------------------------------------------------------------ utils */
 
