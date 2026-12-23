@@ -348,7 +348,11 @@
       })),
       fieldDiv('Entity ID', entityPicker({
         value: icon.entity,
-        domains: LightingState.SUPPORTED_DOMAINS.map(function (item) { return item.value; }),
+        /* Search every entity Home Assistant reports, not just the three
+           fixture domains: Matter / Thread devices may arrive as climate,
+           event, sensor or another domain. The Domain dropdown still only
+           offers the domains the lighting dashboard drives. */
+        domains: ['all'],
         placeholder: icon.domain + '.floor1_uplighter',
         onType: function (v) {
           icon.entity = v.trim();

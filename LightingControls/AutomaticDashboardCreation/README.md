@@ -223,12 +223,18 @@ To pick from what you have instead of typing ids:
 What that buys you:
 
 * Only real entities are offered: the list is read from `/api/states`, with each
-  entity's current state beside it.
+  entity's current state beside it. The Entity ID search covers **every domain**
+  Home Assistant reports, so a Matter device that HA can see appears whether it
+  arrived as a `light`, `switch`, `climate`, `event` or anything else. (It has to
+  be commissioned into Home Assistant first - the builder reads HA, not the
+  Matter fabric directly.)
 * An id that is not there is flagged while you are still in the builder, not after
   the YAML is installed.
-* The **Domain** follows the entity id, so `switch.matter_hall_plug` is switched rather
-  than dimmed, and a view made only of `light.*` entities keeps `light.turn_on` and its
-  brightness handling. The fixture domains offered are `light`, `switch` and `number`.
+* The **Domain** follows the entity id for `light`, `switch` and `number`, so
+  `switch.matter_hall_plug` is switched rather than dimmed, and a view made only of
+  `light.*` entities keeps `light.turn_on` and its brightness handling. The Domain
+  dropdown still only offers those three fixture domains; the generated icons use
+  the domain in the entity id regardless of the dropdown.
 
 The token is kept in `temp/ha-config.json` on this machine only, which is git-ignored.
 It is never sent back to the page, never written into a draft and never written into
